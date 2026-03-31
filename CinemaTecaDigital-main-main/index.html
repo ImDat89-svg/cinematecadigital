@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/projetor-de-filme.svg" type="image/svg+xml">
+    <link rel="icon" href="/projetor-de-filme.svg" type="image/svg+xml">
+    <title>Login e Cadastro</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: url('/thtsh.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #e0e0e0;
+        }
+
+        .container {
+            background: rgba(30, 30, 30, 0.85); /* Slightly transparent background */
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.7);
+            width: 90%;
+            max-width: 750px;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .form-container {
+            width: 48%;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            width: 100%;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #a0a0a0;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 40px 10px 10px;
+            box-sizing: border-box;
+            border: 1px solid #333;
+            border-radius: 5px;
+            background: #454141;
+            color: #e0e0e0;
+        }
+
+        .form-group .icon {
+            position: absolute;
+            right: 10px;
+            top: 65%;
+            transform: translateY(-50%);
+            color: #a0a0a0;
+        }
+
+        .form-group button {
+            width: 100%;
+            padding: 10px;
+            background: #26b545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .form-group button:hover {
+            background: #008e76;
+        }
+
+        h2 {
+            color: #00bfa5;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .form-section {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .form-section:not(:last-child) {
+            border-bottom: 1px solid #333;
+            padding-bottom: 20px;
+        }
+
+        .form-section:last-child {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 800px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .form-container {
+                width: 100%;
+                margin-bottom: 20px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .form-group input {
+                padding: 10px 35px 10px 10px;
+            }
+
+            .form-group .icon {
+                right: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="form-container">
+            <div class="form-section">
+                <h2>Login</h2>
+                <div class="form-group">
+                    <label for="loginNick">Nick:</label>
+                    <input type="text" id="loginNick" aria-label="Nick" required>
+                    <span class="icon">&#x1F464;</span>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password:</label>
+                    <input type="password" id="loginPassword" aria-label="Password" required>
+                    <span class="icon">&#x1F512;</span>
+                </div>
+                <div class="form-group">
+                    <button onclick="login()">Login</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-container">
+            <div class="form-section">
+                <h2>Cadastro</h2>
+                <div class="form-group">
+                    <label for="registerNick">Nick:</label>
+                    <input type="text" id="registerNick" aria-label="Nick" required>
+                    <span class="icon">&#x1F464;</span>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email:</label>
+                    <input type="email" id="registerEmail" aria-label="Email" required>
+                    <span class="icon">&#x2709;</span>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Password:</label>
+                    <input type="password" id="registerPassword" aria-label="Password" required>
+                    <span class="icon">&#x1F512;</span>
+                </div>
+                <div class="form-group">
+                    <button onclick="register()">Cadastrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.6.2/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.2/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.6.2/firebase-firestore.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCFYKp0jB96CQ-zyNKdzeqr5X3tobj_uaY",
+            authDomain: "cinematecadigital-3f34c.firebaseapp.com",
+            projectId: "cinematecadigital-3f34c",
+            storageBucket: "cinematecadigital-3f34c.appspot.com",
+            messagingSenderId: "1041772365435",
+            appId: "1:1041772365435:web:88ffe2cca212d90d0e84de",
+            measurementId: "G-2J0VZJH5YK"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        function login() {
+            var nick = document.getElementById('loginNick').value;
+            var password = document.getElementById('loginPassword').value;
+
+            db.collection('users').where('nick', '==', nick).get()
+                .then((querySnapshot) => {
+                    if (querySnapshot.empty) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro',
+                            text: 'Nick não encontrado'
+                        });
+                    } else {
+                        querySnapshot.forEach((doc) => {
+                            var email = doc.data().email;
+                            firebase.auth().signInWithEmailAndPassword(email, password)
+                                .then((userCredential) => {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Login bem-sucedido!',
+                                        showConfirmButton: false,
+                                        timer: 1500
+                                    }).then(() => {
+                                        window.location.href = 'home.html';
+                                    });
+                                })
+                                .catch((error) => {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Erro',
+                                        text: error.message
+                                    });
+                                });
+                        });
+                    }
+                })
+                .catch((error) => {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Erro',
+                        text: error.message
+                    });
+                });
+        }
+
+        function register() {
+            var nick = document.getElementById('registerNick').value;
+            var email = document.getElementById('registerEmail').value;
+            var password = document.getElementById('registerPassword').value;
+
+            firebase.auth().createUserWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    db.collection('users').add({
+                        uid: userCredential.user.uid,
+                        nick: nick,
+                        email: email
+                    }).then(() => {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Cadastro bem-sucedido!',
+                            showConfirmButton: false,
+                            timer: 1500
+                        });
+                    }).catch((error) => {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro',
+                            text: error.message
+                        });
+                    });
+                });
+        }
+    </script>
+
+    <script src="/oculta.js"></script>
+    <script src="/alert-jsdelivr.js"></script>
+
+</body>
+
+</html>

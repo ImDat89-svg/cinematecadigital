@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentação_API</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #1e1e1e;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #302e2e;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #e0e0e0;
+        }
+
+        .endpoint {
+            margin-bottom: 40px;
+            padding: 20px;
+            border-radius: 5px;
+            background-color: #333;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .endpoint h2 {
+            margin-bottom: 10px;
+            color: #ccd3d8;
+        }
+
+        .endpoint p {
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+
+        .endpoint code {
+            background-color: #444;
+            padding: 3px 6px;
+            border-radius: 3px;
+        }
+
+        .endpoint pre {
+            background-color: #444;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+
+        pre code {
+            display: block;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        p strong {
+            color: #e0e0e0;
+        }
+
+        .observation {
+            font-style: italic;
+            color: #999;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Documentação da API</h1>
+
+        <div class="endpoint">
+            <h2>Rota para obter todos os itens da lista</h2>
+            <p><strong>Método:</strong> GET</p>
+            <p><strong>Endpoint:</strong> /playlist/</p>
+            <p><strong>Descrição:</strong> Retorna todos os itens da lista M3U.</p>
+        </div>
+
+        <div class="endpoint">
+            <h2>Rota para adicionar um novo item à lista</h2>
+            <p><strong>Método:</strong> POST</p>
+            <p><strong>Endpoint:</strong> /playlist</p>
+            <p><strong>Descrição:</strong> Adiciona um novo item à lista M3U.</p>
+            <p><strong>Corpo:</strong> JSON com os dados do novo item.</p>
+            <pre><code>{
+    "name": "Nome do Canal",
+    "file": "nome_do_arquivo.m3u"
+}</code></pre>
+        </div>
+
+        <div class="endpoint">
+            <h2>Rota para obter um item específico da lista pelo nome</h2>
+            <p><strong>Método:</strong> GET</p>
+            <p><strong>Endpoint:</strong> /playlist/name/<code>{name}</code></p>
+            <p><strong>Descrição:</strong> Retorna um item específico da lista pelo nome.</p>
+        </div>
+
+        <div class="endpoint">
+            <h2>Rota para obter a playlist específica</h2>
+            <p><strong>Método:</strong> GET</p>
+            <p><strong>Endpoint:</strong> /playlist/<code>{name}</code></p>
+            <p><strong>Descrição:</strong> Retorna a playlist específica pelo nome.</p>
+        </div>
+
+        <p class="observation"><strong>Observação:</strong> Substitua <code>{name}</code> pelo nome do canal ou da
+            playlist desejada.</p>
+    </div>
+</body>
+
+</html>

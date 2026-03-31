@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/projetor-de-filme.svg" type="image/svg+xml">
+    <link rel="icon" href="/projetor-de-filme.svg" type="image/svg+xml">
+    <title>Home</title>
+    <style>
+        body {
+            background-color: #111;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        #searchInput {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #007bff;
+            border-radius: 5px;
+            outline: none;
+            z-index: 9999;
+            transition: border-color 0.3s;
+        }
+
+        #searchInput:focus {
+            border-color: #0056b3;
+        }
+
+        #movies {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding-top: 60px;
+        }
+
+        .movie {
+            margin: 10px;
+            padding: 10px;
+            border: 1px solid #333;
+            border-radius: 5px;
+            width: 180px;
+            background-color: #222;
+            transition: transform 0.3s;
+        }
+
+        .movie:hover {
+            transform: scale(1.05);
+        }
+
+        .movie img {
+            width: 100%;
+            height: auto;
+            cursor: pointer;
+        }
+
+        .movie h2 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .movie p {
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .comments {
+            margin-top: 20px;
+        }
+
+        .comments p {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 0 5px;
+            transition: background-color 0.3s;
+        }
+
+        .pagination button:hover {
+            background-color: #0056b3;
+        }
+
+        .pagination button:disabled {
+            background-color: #333;
+            cursor: not-allowed;
+        }
+
+        .category-buttons {
+            position: fixed;
+            left: -200px;
+            width: 200px;
+            max-height: 100vh;
+            overflow-y: auto;
+            background-color: #111;
+            border-right: 2px solid #333;
+            transition: left 0.3s;
+            scrollbar-width: thin;
+        }
+
+        .category-buttons::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .category-buttons::-webkit-scrollbar-thumb {
+            background-color: #888;
+            border-radius: 5px;
+        }
+
+        .category-buttons button {
+            display: block;
+            width: 100%;
+            background-color: #333;
+            color: #fff;
+            border: none;
+            padding: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .category-buttons button:hover {
+            background-color: #0056b3;
+        }
+
+        .category-buttons:hover {
+            left: 0;
+        }
+
+        .selected-category {
+            background-color: #0056b3;
+            color: #fff;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <input type="text" id="searchInput" oninput="debounceSearch()" placeholder="Search for movies..." aria-label="Search for movies">
+
+    <div class="category-buttons" role="navigation" aria-label="Category Navigation">
+        <button onclick="loadCategory('4k', this)">4k</button>
+        <button onclick="loadCategory('acao', this)">Ação</button>
+        <button onclick="loadCategory('animacao', this)">Animação</button>
+        <button onclick="loadCategory('aventura', this)">Aventura</button>
+        <button onclick="loadCategory('cinema', this)">Cinema</button>
+        <button onclick="loadCategory('comedia', this)">Comédia</button>
+        <button onclick="loadCategory('crime', this)">Crime</button>
+        <button onclick="loadCategory('documentarios', this)">Documentários</button>
+        <button onclick="loadCategory('drama', this)">Drama</button>
+        <button onclick="loadCategory('familia', this)">Família</button>
+        <button onclick="loadCategory('fantasia', this)">Fantasia</button>
+        <button onclick="loadCategory('faroeste', this)">Faroeste</button>
+        <button onclick="loadCategory('ficcao_cientifica', this)">Ficção Científica</button>
+        <button onclick="loadCategory('guerra', this)">Guerra</button>
+        <button onclick="loadCategory('historia', this)">História</button>
+        <button onclick="loadCategory('lancamentos', this)">Lançamentos</button>
+        <button onclick="loadCategory('legendados', this)">Legendados</button>
+        <button onclick="loadCategory('misterio', this)">Mistério</button>
+        <button onclick="loadCategory('musicas', this)">Músicas</button>
+        <button onclick="loadCategory('romance', this)">Romance</button>
+        <button onclick="loadCategory('suspense', this)">Suspense</button>
+        <button onclick="loadCategory('terror', this)">Terror</button>
+        <button onclick="loadCategory('thriller', this)">Thriller</button>
+    </div>
+
+    <div id="movies" role="list" aria-live="polite"></div>
+    <div class="pagination">
+        <button id="prevPage" onclick="previousPage()" aria-label="Previous page">Previous</button>
+        <button id="nextPage" onclick="nextPage()" aria-label="Next page">Next</button>
+    </div>
+
+    <script>
+        let currentPage = 0;
+        const moviesPerPage = 20;
+        let jsPlaylist = [];
+        let searchTimeout;
+        let selectedButton = null;
+
+        function debounceSearch() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(searchVideos, 300);
+        }
+
+        function searchVideos() {
+            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+            const matchedVideos = jsPlaylist.filter(video => video.title.toLowerCase().includes(searchQuery));
+
+            if (matchedVideos.length > 0) {
+                currentPage = 0;
+                displayMovies(matchedVideos);
+            } else {
+                alert('No videos found matching your search query.');
+            }
+        }
+
+        function openVideo(videoURL) {
+            window.location.href = videoURL;
+        }
+
+        function convertM3UtoJS(m3uList) {
+            const lines = m3uList.trim().split('\n');
+            const playlist = [];
+
+            for (let i = 0; i < lines.length; i += 2) {
+                const titleMatch = /tvg-id="([^"]+)"/.exec(lines[i]);
+                const logoMatch = /tvg-logo="([^"]+)"/.exec(lines[i]);
+                const descriptionMatch = /description="([^"]+)"/.exec(lines[i]);
+                const videoURL = lines[i + 1];
+
+                if (titleMatch && logoMatch) {
+                    playlist.push({
+                        title: titleMatch[1],
+                        logo: logoMatch[1],
+                        description: descriptionMatch ? descriptionMatch[1] : "",
+                        videoURL: videoURL,
+                        rating: "",
+                        comments: []
+                    });
+                }
+            }
+
+            return playlist;
+        }
+
+        function createMovieElement(movie) {
+            const movieDiv = document.createElement('div');
+            movieDiv.classList.add('movie');
+            movieDiv.setAttribute('role', 'listitem');
+
+            const titleElement = document.createElement('h2');
+            titleElement.textContent = movie.title;
+
+            const descriptionElement = document.createElement('p');
+            descriptionElement.textContent = movie.description;
+
+            const logoElement = document.createElement('img');
+            logoElement.src = movie.logo;
+            logoElement.alt = `${movie.title} Logo`;
+            logoElement.addEventListener('click', () => openVideo(movie.videoURL));
+
+            const commentsDiv = document.createElement('div');
+            commentsDiv.classList.add('comments');
+            movie.comments.forEach(comment => {
+                const commentElement = document.createElement('p');
+                commentElement.textContent = comment;
+                commentsDiv.appendChild(commentElement);
+            });
+
+            movieDiv.appendChild(titleElement);
+            movieDiv.appendChild(descriptionElement);
+            movieDiv.appendChild(logoElement);
+            movieDiv.appendChild(commentsDiv);
+
+            return movieDiv;
+        }
+
+        function displayMovies(playlist) {
+            const moviesContainer = document.getElementById('movies');
+            moviesContainer.innerHTML = '';
+
+            const startIndex = currentPage * moviesPerPage;
+            const endIndex = Math.min(startIndex + moviesPerPage, playlist.length);
+            const currentMovies = playlist.slice(startIndex, endIndex);
+
+            currentMovies.forEach(movie => {
+                moviesContainer.appendChild(createMovieElement(movie));
+            });
+
+            updatePagination(playlist.length);
+        }
+
+        function updatePagination(totalMovies) {
+            document.getElementById('prevPage').disabled = currentPage === 0;
+            document.getElementById('nextPage').disabled = (currentPage + 1) * moviesPerPage >= totalMovies;
+        }
+
+        function nextPage() {
+            if ((currentPage + 1) * moviesPerPage < jsPlaylist.length) {
+                currentPage++;
+                displayMovies(jsPlaylist);
+                document.getElementById('searchInput').focus();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function previousPage() {
+            if (currentPage > 0) {
+                currentPage--;
+                displayMovies(jsPlaylist);
+                document.getElementById('searchInput').focus();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function loadCategory(category, button) {
+            if (selectedButton) {
+                selectedButton.classList.remove('selected-category');
+            }
+
+            selectedButton = button;
+            selectedButton.classList.add('selected-category');
+
+            fetch(`https://api-seven-drab-61.vercel.app/playlist/${category}`)
+                .then(response => response.text())
+                .then(data => {
+                    jsPlaylist = convertM3UtoJS(data);
+                    currentPage = 0;
+                    displayMovies(jsPlaylist);
+                })
+                .catch(error => {
+                    console.error('Error loading videos:', error);
+                    alert('Error loading videos. Please try again later.');
+                });
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const defaultButton = document.querySelector(".category-buttons button");
+            loadCategory('4k', defaultButton);
+        });
+    </script>
+
+    <script src="/oculta.js"></script>
+    <script src="/refresh.js"></script>
+    <script src="/alert-jsdelivr.js"></script>
+
+</body>
+
+</html>

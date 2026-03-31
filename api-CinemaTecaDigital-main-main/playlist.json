@@ -1,0 +1,94 @@
+[
+    {
+        "name": "4k",
+        "file": "4k.m3u"
+    },
+    {
+        "name": "acao",
+        "file": "acao.m3u"
+    },
+    {
+        "name": "animacao",
+        "file": "animacao.m3u"
+    },
+    {
+        "name": "cinema",
+        "file": "cinema.m3u"
+    },
+    {
+        "name": "comedia",
+        "file": "comedia.m3u"
+    },
+    {
+        "name": "documentarios",
+        "file": "documentarios.m3u"
+    },
+    {
+        "name": "crime",
+        "file": "crime.m3u"
+    },
+    {
+        "name": "familia",
+        "file": "familia.m3u"
+    },
+    {
+        "name": "drama",
+        "file": "drama.m3u"
+    },
+    {
+        "name": "fantasia",
+        "file": "fantasia.m3u"
+    },
+    {
+        "name": "faroeste",
+        "file": "faroeste.m3u"
+    },
+    {
+        "name": "ficcao_cientifica",
+        "file": "ficcao_cientifica.m3u"
+    },
+    {
+        "name": "guerra",
+        "file": "guerra.m3u"
+    },
+    {
+        "name": "historia",
+        "file": "historia.m3u"
+    },
+    {
+        "name": "aventura",
+        "file": "aventura.m3u"
+    },
+    {
+        "name": "legendados",
+        "file": "legendados.m3u"
+    },
+    {
+        "name": "misterio",
+        "file": "misterio.m3u"
+    },
+    {
+        "name": "musicas",
+        "file": "musicas.m3u"
+    },
+    {
+        "name": "romance",
+        "file": "romance.m3u"
+    },
+    {
+        "name": "suspense",
+        "file": "suspense.m3u"
+    },
+    {
+        "name": "terror",
+        "file": "terror.m3u"
+    },
+    {
+        "name": "thriller",
+        "file": "thriller.m3u"
+    },
+    {
+        "name": "lancamentos",
+        "file": "lancamentos.m3u"
+    }
+]
