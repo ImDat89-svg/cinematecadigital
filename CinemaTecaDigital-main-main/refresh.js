@@ -1,39 +1,43 @@
-// Definindo o tempo limite em milissegundos (120 segundos = 120000 milissegundos)
-const idleTimeout = 300000; // 5 minutos
-const alertTimeout = 120000; // 2 minutos
+/**
+ * Gerenciamento de sessão e inatividade
+ */
+const IDLE_TIMEOUT = 5 * 60 * 1000; // 5 minutos
+const ALERT_BEFORE = 2 * 60 * 1000; // Alerta após 2 minutos de inatividade
 let idleTimer, alertTimer;
 
-function resetTimer() {
-    // Limpar o temporizador se já estiver definido
+function resetSessionTimers() {
     clearTimeout(idleTimer);
     clearTimeout(alertTimer);
 
-    // Definir um novo temporizador para redirecionar para login.html após o tempo limite
-    idleTimer = setTimeout(function() {
+    // Timer para logout automático
+    idleTimer = setTimeout(() => {
         window.location.href = 'index.html';
-    }, idleTimeout);
+    }, IDLE_TIMEOUT);
 
-    // Definir um temporizador para emitir um alerta após 2 minutos
-    alertTimer = setTimeout(function() {
-        // Mensagem do alerta
-        var mensagem = "Você será desconectado em 3 minutos devido à inatividade.";
-
-        // Exibir o alerta com SweetAlert2
+    // Timer para o alerta de aviso
+    alertTimer = setTimeout(() => {
         Swal.fire({
-            title: 'Atenção',
-            text: mensagem,
+            title: 'Sessão Expirando',
+            text: "Você será desconectado em breve devido à inatividade. Deseja continuar?",
             icon: 'warning',
-            confirmButtonText: 'OK',
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-            allowEnterKey: false
+            showCancelButton: true,
+            confirmButtonText: 'Sim, continuar',
+            cancelButtonText: 'Sair agora',
+            allowOutsideClick: false
+        }).then((result) => {
+            if (result.isConfirmed) {
+                resetSessionTimers();
+            } else if (result.isDismissed && result.dismiss === Swal.DismissReason.cancel) {
+                window.location.href = 'index.html';
+            }
         });
-    }, alertTimeout);
+    }, ALERT_BEFORE);
 }
 
-// Chamar a função resetTimer sempre que houver interação com o mouse ou teclado
-document.addEventListener('mousemove', resetTimer);
-document.addEventListener('keypress', resetTimer);
+// Listeners para atividade do usuário
+['mousemove', 'mousedown', 'keypress', 'touchstart', 'scroll'].forEach(event => {
+    document.addEventListener(event, resetSessionTimers, { passive: true });
+});
 
-// Iniciar o temporizador quando a página carregar
-resetTimer();
+// Inicializa os timers
+resetSessionTimers();

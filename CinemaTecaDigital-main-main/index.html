@@ -8,119 +8,153 @@
     <link rel="icon" href="/projetor-de-filme.svg" type="image/svg+xml">
     <title>Login e Cadastro</title>
     <style>
+        :root {
+            --primary-color: #00bfa5;
+            --primary-hover: #008e76;
+            --bg-overlay: rgba(10, 10, 10, 0.85);
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --text-main: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
-            background: url('/thtsh.jpg') no-repeat center center fixed;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('thtsh.jpg') no-repeat center center fixed;
             background-size: cover;
-            color: #e0e0e0;
+            color: var(--text-main);
         }
 
         .container {
-            background: rgba(30, 30, 30, 0.85); /* Slightly transparent background */
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 0 15px rgba(0, 0, 0, 0.7);
+            background: var(--bg-overlay);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
             width: 90%;
-            max-width: 750px;
+            max-width: 850px;
             display: flex;
-            flex-direction: row;
-            justify-content: space-between;
-            align-items: flex-start;
+            gap: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
         }
 
         .form-container {
-            width: 48%;
+            flex: 1;
+            z-index: 1;
+        }
+
+        .divider {
+            width: 1px;
+            background: var(--glass-border);
+            align-self: stretch;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
         }
 
         .form-group {
-            margin-bottom: 15px;
-            width: 100%;
+            margin-bottom: 20px;
             position: relative;
         }
 
         .form-group label {
             display: block;
-            margin-bottom: 5px;
-            color: #a0a0a0;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
         }
 
         .form-group input {
             width: 100%;
-            padding: 10px 40px 10px 10px;
+            padding: 12px 16px;
+            padding-right: 40px;
             box-sizing: border-box;
-            border: 1px solid #333;
-            border-radius: 5px;
-            background: #454141;
-            color: #e0e0e0;
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(0, 191, 165, 0.1);
         }
 
         .form-group .icon {
             position: absolute;
-            right: 10px;
-            top: 65%;
-            transform: translateY(-50%);
-            color: #a0a0a0;
+            right: 14px;
+            bottom: 12px;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            pointer-events: none;
         }
 
         .form-group button {
             width: 100%;
-            padding: 10px;
-            background: #26b545;
-            color: white;
+            padding: 14px;
+            background: var(--primary-color);
+            color: #0a0a0a;
             border: none;
-            border-radius: 5px;
+            border-radius: 10px;
             cursor: pointer;
-            transition: background 0.3s ease;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+            margin-top: 10px;
         }
 
         .form-group button:hover {
-            background: #008e76;
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(0, 191, 165, 0.4);
         }
 
-        h2 {
-            color: #00bfa5;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .form-section {
-            width: 100%;
-            margin-bottom: 20px;
-        }
-
-        .form-section:not(:last-child) {
-            border-bottom: 1px solid #333;
-            padding-bottom: 20px;
-        }
-
-        .form-section:last-child {
-            margin-bottom: 0;
+        .form-group button:active {
+            transform: translateY(0);
         }
 
         @media (max-width: 800px) {
             .container {
                 flex-direction: column;
+                padding: 30px;
+                gap: 20px;
             }
-
-            .form-container {
+            .divider {
                 width: 100%;
-                margin-bottom: 20px;
+                height: 1px;
+                margin: 10px 0;
             }
-        }
-
-        @media (max-width: 400px) {
-            .form-group input {
-                padding: 10px 35px 10px 10px;
-            }
-
-            .form-group .icon {
-                right: 5px;
-            }
+            h2 { font-size: 1.5rem; }
         }
     </style>
 </head>
@@ -129,45 +163,43 @@
 
     <div class="container">
         <div class="form-container">
-            <div class="form-section">
-                <h2>Login</h2>
-                <div class="form-group">
-                    <label for="loginNick">Nick:</label>
-                    <input type="text" id="loginNick" aria-label="Nick" required>
-                    <span class="icon">&#x1F464;</span>
-                </div>
-                <div class="form-group">
-                    <label for="loginPassword">Password:</label>
-                    <input type="password" id="loginPassword" aria-label="Password" required>
-                    <span class="icon">&#x1F512;</span>
-                </div>
-                <div class="form-group">
-                    <button onclick="login()">Login</button>
-                </div>
+            <h2>Login</h2>
+            <div class="form-group">
+                <label for="loginNick">Nick</label>
+                <input type="text" id="loginNick" placeholder="Seu apelido" required>
+                <span class="icon">&#x1F464;</span>
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Senha</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" required>
+                <span class="icon">&#x1F512;</span>
+            </div>
+            <div class="form-group">
+                <button onclick="login()">Entrar</button>
             </div>
         </div>
 
+        <div class="divider"></div>
+
         <div class="form-container">
-            <div class="form-section">
-                <h2>Cadastro</h2>
-                <div class="form-group">
-                    <label for="registerNick">Nick:</label>
-                    <input type="text" id="registerNick" aria-label="Nick" required>
-                    <span class="icon">&#x1F464;</span>
-                </div>
-                <div class="form-group">
-                    <label for="registerEmail">Email:</label>
-                    <input type="email" id="registerEmail" aria-label="Email" required>
-                    <span class="icon">&#x2709;</span>
-                </div>
-                <div class="form-group">
-                    <label for="registerPassword">Password:</label>
-                    <input type="password" id="registerPassword" aria-label="Password" required>
-                    <span class="icon">&#x1F512;</span>
-                </div>
-                <div class="form-group">
-                    <button onclick="register()">Cadastrar</button>
-                </div>
+            <h2>Cadastro</h2>
+            <div class="form-group">
+                <label for="registerNick">Nick</label>
+                <input type="text" id="registerNick" placeholder="Escolha um apelido" required>
+                <span class="icon">&#x1F464;</span>
+            </div>
+            <div class="form-group">
+                <label for="registerEmail">E-mail</label>
+                <input type="email" id="registerEmail" placeholder="seu@email.com" required>
+                <span class="icon">&#x2709;</span>
+            </div>
+            <div class="form-group">
+                <label for="registerPassword">Senha</label>
+                <input type="password" id="registerPassword" placeholder="Crie uma senha" required>
+                <span class="icon">&#x1F512;</span>
+            </div>
+            <div class="form-group">
+                <button onclick="register()">Criar Conta</button>
             </div>
         </div>
     </div>
@@ -175,96 +207,10 @@
     <script src="https://www.gstatic.com/firebasejs/8.6.2/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.6.2/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.6.2/firebase-firestore.js"></script>
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyCFYKp0jB96CQ-zyNKdzeqr5X3tobj_uaY",
-            authDomain: "cinematecadigital-3f34c.firebaseapp.com",
-            projectId: "cinematecadigital-3f34c",
-            storageBucket: "cinematecadigital-3f34c.appspot.com",
-            messagingSenderId: "1041772365435",
-            appId: "1:1041772365435:web:88ffe2cca212d90d0e84de",
-            measurementId: "G-2J0VZJH5YK"
-        };
-
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-
-        function login() {
-            var nick = document.getElementById('loginNick').value;
-            var password = document.getElementById('loginPassword').value;
-
-            db.collection('users').where('nick', '==', nick).get()
-                .then((querySnapshot) => {
-                    if (querySnapshot.empty) {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Erro',
-                            text: 'Nick não encontrado'
-                        });
-                    } else {
-                        querySnapshot.forEach((doc) => {
-                            var email = doc.data().email;
-                            firebase.auth().signInWithEmailAndPassword(email, password)
-                                .then((userCredential) => {
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: 'Login bem-sucedido!',
-                                        showConfirmButton: false,
-                                        timer: 1500
-                                    }).then(() => {
-                                        window.location.href = 'home.html';
-                                    });
-                                })
-                                .catch((error) => {
-                                    Swal.fire({
-                                        icon: 'error',
-                                        title: 'Erro',
-                                        text: error.message
-                                    });
-                                });
-                        });
-                    }
-                })
-                .catch((error) => {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Erro',
-                        text: error.message
-                    });
-                });
-        }
-
-        function register() {
-            var nick = document.getElementById('registerNick').value;
-            var email = document.getElementById('registerEmail').value;
-            var password = document.getElementById('registerPassword').value;
-
-            firebase.auth().createUserWithEmailAndPassword(email, password)
-                .then((userCredential) => {
-                    db.collection('users').add({
-                        uid: userCredential.user.uid,
-                        nick: nick,
-                        email: email
-                    }).then(() => {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Cadastro bem-sucedido!',
-                            showConfirmButton: false,
-                            timer: 1500
-                        });
-                    }).catch((error) => {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Erro',
-                            text: error.message
-                        });
-                    });
-                });
-        }
-    </script>
-
-    <script src="/oculta.js"></script>
-    <script src="/alert-jsdelivr.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/auth.js"></script>
+    <script src="oculta.js"></script>
+    <script src="alert-jsdelivr.js"></script>
 
 </body>
 

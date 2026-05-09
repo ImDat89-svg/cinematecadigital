@@ -8,6 +8,11 @@
     ],
     "routes": [
         {
+            "src": "/playlist/(.*)",
+            "headers": { "cache-control": "s-maxage=3600, stale-while-revalidate" },
+            "dest": "server.js"
+        },
+        {
             "src": "(.*)",
             "dest": "server.js"
         }
